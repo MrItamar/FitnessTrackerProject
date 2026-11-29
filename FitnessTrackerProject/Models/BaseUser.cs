@@ -34,6 +34,7 @@ namespace FitnessTrackerProject.Models
         // Auto-properties for simpler data
         public string Gender { get; set; }
         public string ProfilePicPath { get; set; }
+        public string UserRole { get; set; }
 
         // An abstract method 
         public abstract string GetUserRole();

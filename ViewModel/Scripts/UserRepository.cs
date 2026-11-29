@@ -27,6 +27,8 @@ namespace ViewModel.Scripts
 
     public static class UserRepository
     {
+
+        public static BaseUser currentUser;
         // LOGIN
 
         public static int LogIn(string username, string passwordHash)
@@ -42,9 +44,62 @@ namespace ViewModel.Scripts
             if (result == null || result == DBNull.Value)
                 return -1;
 
-            return Convert.ToInt32(result);
-        }
+            int userId = Convert.ToInt32(result);
 
+            // Load the complete user model
+            currentUser = LoadCurrentUser(userId);
+
+            if (currentUser == null)
+                return -1;
+
+            return userId;
+        }
+        public static BaseUser LoadCurrentUser(int userId)
+        {
+            // Get all user information from the database
+            UserProfileData profile = GetProfile(userId);
+
+            if (profile == null)
+                return null;
+
+            BaseUser user;
+
+            // Create Coach object
+            if (string.Equals(profile.UserRole, "Coach",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                Coach coach = new Coach();
+
+                // Set Coach-specific properties
+                coach.SetUserID(userId);
+                coach.SetSpecialty(profile.Specialty);
+                coach.SetBio(profile.Bio);
+
+                user = coach;
+            }
+            // Create Trainee object
+            else
+            {
+                Trainee trainee = new Trainee();
+
+                // Set Trainee-specific properties
+                trainee.SetUserID(userId);
+                trainee.SetHeight(profile.Height);
+                trainee.SetWeight(profile.Weight);
+                trainee.SetFitnessGoal(profile.FitnessGoal);
+
+                user = trainee;
+            }
+
+            // Set shared properties
+            user.Username = profile.Username;
+            user.Age = profile.Age;
+            user.Gender = profile.Gender;
+            user.ProfilePicPath = profile.ProfilePicPath;
+            user.UserRole = profile.UserRole;
+
+            return user;
+        }
         // SIGNUP
 
         public static int SignUp(BaseUser user, string passwordHash, string role,
@@ -101,20 +156,41 @@ namespace ViewModel.Scripts
                         // Insert role-specific information
                         if (role == "Coach")
                         {
+                            Coach coach = (Coach)user;
+
+                            // Set Coach-specific properties
+                            coach.SetUserID(userId);
+                            coach.SetSpecialty(specialty);
+                            coach.SetBio(bio);
+
                             DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                                 connection, transaction,
                                 "INSERT INTO Trainers (UserID, Specialty, Bio) VALUES (?, ?, ?)",
-                                userId, specialty, bio);
+                                coach.GetUserID(),
+                                coach.GetSpecialty(),
+                                coach.GetBio());
                         }
                         else
                         {
+                            Trainee trainee = (Trainee)user;
+
+                            // Set Trainee-specific properties
+                            trainee.SetUserID(userId);
+                            trainee.SetHeight(height);
+                            trainee.SetWeight(weight);
+                            trainee.SetFitnessGoal(goal);
+
                             DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                                 connection, transaction,
                                 "INSERT INTO Trainees (UserID, Height, Weight, FitnessGoal) VALUES (?, ?, ?, ?)",
-                                userId, height, weight, goal);
+                                trainee.GetUserID(),
+                                trainee.GetHeight(),
+                                trainee.GetWeight(),
+                                trainee.GetFitnessGoal());
                         }
 
                         transaction.Commit();
+                        currentUser = user;
                         return userId;
                     }
                     catch
