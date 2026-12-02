@@ -22,7 +22,13 @@ namespace FitnessTrackerProject.Models
         public string Label { get { return IsRest ? Title + " · Rest" : Title; } }
         public List<CoachExercise> Exercises { get; set; } = new List<CoachExercise>();
     }
-
+    public class ProgramEditData
+    {
+        public string Name { get; set; }
+        public string Goal { get; set; }
+        public string Level { get; set; }
+        public List<CoachDay> Days { get; set; } = new List<CoachDay>();
+    }
     /// <summary>An exercise definition loaded from ExercisesTable.</summary>
     public class ExerciseModel
     {

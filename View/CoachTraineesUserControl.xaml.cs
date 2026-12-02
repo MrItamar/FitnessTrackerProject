@@ -104,39 +104,19 @@ namespace View
             AssignProgramOverlay.Visibility = Visibility.Collapsed;
         }
 
-
         private void ConfirmAssign_Click(object sender, RoutedEventArgs e)
         {
             if (lstProgramTemplates.SelectedItem is ProgramChoiceItem selectedProgram)
             {
                 try
                 {
-                    // 1. Check whether this trainee is already enrolled
-                    // in this custom program.
                     string expectedCustomName = selectedProgram.Name + " (Custom)";
 
-                    int alreadyExists = Convert.ToInt32(DatabaseHelper.ExecuteScalar(
-                        @"SELECT COUNT(*)
-                  FROM ProgramsTable AS P
-                  INNER JOIN TraineePrograms AS TP
-                  ON P.ProgramID = TP.ProgramID
-                  WHERE TP.TraineeID = ?
-                  AND P.ProgramName = ?
-                  AND P.CoachID = ?",
-                        p =>
-                        {
-                            p.AddWithValue("?", _activeTraineeId);
-                            p.AddWithValue("?", expectedCustomName);
-                            p.AddWithValue("?", _coachId);
-                        }));
-
-                    // 2. Prevent duplicate assignments
-                    if (alreadyExists > 0)
+                    if (ProgramRepository.IsCustomProgramAssigned(_activeTraineeId, _coachId, expectedCustomName))
                     {
                         MessageBox.Show(
                             $"{expectedCustomName} is already assigned to this trainee.",
                             "Already Assigned");
-
                         return;
                     }
 
@@ -153,19 +133,14 @@ namespace View
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(
-                        "Could not assign program: " + ex.Message,
-                        "Error");
+                    MessageBox.Show("Could not assign program: " + ex.Message, "Error");
                 }
             }
             else
             {
-                MessageBox.Show(
-                    "Please select a program template to assign.",
-                    "Notice");
+                MessageBox.Show("Please select a program template to assign.", "Notice");
             }
         }
-
         private void RefreshWorkoutListDisplay()
         {
             lstWorkoutHistory.ItemsSource = _allTraineeWorkouts.Take(_loadedWorkoutsCount).ToList();

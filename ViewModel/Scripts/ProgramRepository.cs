@@ -1,4 +1,6 @@
-﻿using System;
+﻿using System.Data;
+using System.Linq;
+using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
 using FitnessTrackerProject.Models;
@@ -119,6 +121,7 @@ namespace ViewModel.Scripts
                 }
             }
         }
+
         /// <summary>Runs an INSERT and returns the AutoNumber ID that Access just created.</summary>
         private static int InsertAndGetId(
             OleDbConnection connection,
@@ -305,6 +308,126 @@ namespace ViewModel.Scripts
                     }
                 }
             }
+        }
+        public static List<ProgramChoiceItem> GetProgramsForCoach(int coachId)
+        {
+            var items = new List<ProgramChoiceItem>();
+
+            DataTable programs = DatabaseHelper.ExecuteQueryTable(
+                "SELECT ProgramID, ProgramName, Goal, ProgramLevel, CreatedDate " +
+                "FROM ProgramsTable WHERE CoachID = ? ORDER BY CreatedDate DESC",
+                p => p.AddWithValue("?", coachId));
+
+            foreach (DataRow row in programs.Rows)
+            {
+                int id = Convert.ToInt32(row["ProgramID"]);
+                string goal = row["Goal"] == DBNull.Value ? "" : row["Goal"].ToString();
+                string level = row["ProgramLevel"] == DBNull.Value ? "" : row["ProgramLevel"].ToString();
+
+                int days = Convert.ToInt32(DatabaseHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM ProgramDaysTable WHERE ProgramID = ?",
+                    p => p.AddWithValue("?", id)));
+
+                int exercises = Convert.ToInt32(DatabaseHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM ProgramExercisesTable AS e INNER JOIN ProgramDaysTable AS d ON e.DayID = d.DayID WHERE d.ProgramID = ?",
+                    p => p.AddWithValue("?", id)));
+
+                items.Add(new ProgramChoiceItem
+                {
+                    Id = id,
+                    Name = row["ProgramName"].ToString(),
+                    Subtitle = string.Join(" · ", new[] { goal, level }.Where(s => s != "")),
+                    Stats = days + (days == 1 ? " day" : " days") + " · " +
+                            exercises + (exercises == 1 ? " exercise" : " exercises"),
+                    Created = row["CreatedDate"] == DBNull.Value
+                        ? ""
+                        : "Created " + Convert.ToDateTime(row["CreatedDate"]).ToString("d MMM yyyy")
+                });
+            }
+
+            return items;
+        }
+        public static bool IsCustomProgramAssigned(int traineeId, int coachId, string customProgramName)
+        {
+            int count = Convert.ToInt32(DatabaseHelper.ExecuteScalar(
+                @"SELECT COUNT(*)
+          FROM ProgramsTable AS P
+          INNER JOIN TraineePrograms AS TP
+          ON P.ProgramID = TP.ProgramID
+          WHERE TP.TraineeID = ?
+          AND P.ProgramName = ?
+          AND P.CoachID = ?",
+                p =>
+                {
+                    p.AddWithValue("?", traineeId);
+                    p.AddWithValue("?", customProgramName);
+                    p.AddWithValue("?", coachId);
+                }));
+
+            return count > 0;
+        }
+        public static ProgramEditData GetProgramForEdit(int programId)
+        {
+            DataTable dtProg = DatabaseHelper.ExecuteQueryTable(
+                "SELECT ProgramName, Goal, ProgramLevel FROM ProgramsTable WHERE ProgramID = ?",
+                p => p.AddWithValue("?", programId));
+
+            if (dtProg.Rows.Count == 0) return null;
+
+            var data = new ProgramEditData
+            {
+                Name = dtProg.Rows[0]["ProgramName"].ToString(),
+                Goal = dtProg.Rows[0]["Goal"]?.ToString(),
+                Level = dtProg.Rows[0]["ProgramLevel"]?.ToString()
+            };
+
+            DataTable dtDays = DatabaseHelper.ExecuteQueryTable(
+                "SELECT DayID, DayNumber, DayFocus FROM ProgramDaysTable WHERE ProgramID = ? ORDER BY DayNumber",
+                p => p.AddWithValue("?", programId));
+
+            foreach (DataRow dayRow in dtDays.Rows)
+            {
+                int dayId = Convert.ToInt32(dayRow["DayID"]);
+                CoachDay day = new CoachDay
+                {
+                    Title = "Day " + dayRow["DayNumber"],
+                    Focus = dayRow["DayFocus"]?.ToString() ?? ""
+                };
+
+                DataTable dtEx = DatabaseHelper.ExecuteQueryTable(
+                    "SELECT e.ExerciseID, x.ExerciseName, x.TargetMuscle, e.Sets, e.Reps, e.RestTime " +
+                    "FROM ProgramExercisesTable AS e " +
+                    "INNER JOIN ExercisesTable AS x ON e.ExerciseID = x.ExerciseID " +
+                    "WHERE e.DayID = ? ORDER BY e.SortOrder",
+                    p => p.AddWithValue("?", dayId));
+
+                foreach (DataRow exRow in dtEx.Rows)
+                {
+                    day.Exercises.Add(new CoachExercise
+                    {
+                        ExerciseId = Convert.ToInt32(exRow["ExerciseID"]),
+                        Name = exRow["ExerciseName"].ToString(),
+                        Muscle = exRow["TargetMuscle"].ToString(),
+                        Sets = exRow["Sets"].ToString(),
+                        Reps = exRow["Reps"].ToString(),
+                        Rest = exRow["RestTime"].ToString()
+                    });
+                }
+
+                data.Days.Add(day);
+            }
+
+            return data;
+        }
+        public static void DeleteProgram(int programId, int coachId)
+        {
+            DatabaseHelper.ExecuteNonQuery(
+                "DELETE FROM ProgramsTable WHERE ProgramID = ? AND CoachID = ?",
+                p =>
+                {
+                    p.AddWithValue("?", programId);
+                    p.AddWithValue("?", coachId);
+                });
         }
     }
 }

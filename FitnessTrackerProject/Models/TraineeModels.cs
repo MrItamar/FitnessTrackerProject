@@ -24,6 +24,7 @@ namespace FitnessTrackerProject.Models
         public string Stats { get; set; }
         public int CoachId { get; set; }
         public string CoachName { get; set; }
+        public string Created { get; set; }
         public string Initial { get; set; }
         public string PicturePath { get; set; }
         public bool IsSelected { get; set; }        // true = the trainee added this program

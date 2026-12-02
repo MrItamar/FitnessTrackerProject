@@ -195,61 +195,19 @@ namespace View
         {
             _editingProgramId = programId;
 
-            // 1. Load Program info
-            DataTable dtProg = DatabaseHelper.ExecuteQueryTable(
-                "SELECT ProgramName, Goal, ProgramLevel FROM ProgramsTable WHERE ProgramID = ?",
-                p => p.AddWithValue("?", programId));
+            ProgramEditData data = ProgramRepository.GetProgramForEdit(programId);
+            if (data == null) return;
 
-            if (dtProg.Rows.Count == 0) return;
-
-            txtProgramName.Text = dtProg.Rows[0]["ProgramName"].ToString();
-            string goal = dtProg.Rows[0]["Goal"]?.ToString();
-            string level = dtProg.Rows[0]["ProgramLevel"]?.ToString();
+            txtProgramName.Text = data.Name;
 
             foreach (ComboBoxItem item in cmbGoal.Items)
-                if (item.Content.ToString() == goal) cmbGoal.SelectedItem = item;
+                if (item.Content.ToString() == data.Goal) cmbGoal.SelectedItem = item;
 
             foreach (ComboBoxItem item in cmbLevel.Items)
-                if (item.Content.ToString() == level) cmbLevel.SelectedItem = item;
+                if (item.Content.ToString() == data.Level) cmbLevel.SelectedItem = item;
 
-            // 2. Load Days & Exercises
             _days.Clear();
-
-            DataTable dtDays = DatabaseHelper.ExecuteQueryTable(
-                "SELECT DayID, DayNumber, DayFocus FROM ProgramDaysTable WHERE ProgramID = ? ORDER BY DayNumber",
-                p => p.AddWithValue("?", programId));
-
-            foreach (DataRow dayRow in dtDays.Rows)
-            {
-                int dayId = Convert.ToInt32(dayRow["DayID"]);
-                CoachDay day = new CoachDay
-                {
-                    Title = "Day " + dayRow["DayNumber"],
-                    Focus = dayRow["DayFocus"]?.ToString() ?? ""
-                };
-
-                DataTable dtEx = DatabaseHelper.ExecuteQueryTable(
-                    "SELECT e.ExerciseID, x.ExerciseName, x.TargetMuscle, e.Sets, e.Reps, e.RestTime " +
-                    "FROM ProgramExercisesTable AS e " +
-                    "INNER JOIN ExercisesTable AS x ON e.ExerciseID = x.ExerciseID " +
-                    "WHERE e.DayID = ? ORDER BY e.SortOrder",
-                    p => p.AddWithValue("?", dayId));
-
-                foreach (DataRow exRow in dtEx.Rows)
-                {
-                    day.Exercises.Add(new CoachExercise
-                    {
-                        ExerciseId = Convert.ToInt32(exRow["ExerciseID"]),
-                        Name = exRow["ExerciseName"].ToString(),
-                        Muscle = exRow["TargetMuscle"].ToString(),
-                        Sets = exRow["Sets"].ToString(),
-                        Reps = exRow["Reps"].ToString(),
-                        Rest = exRow["RestTime"].ToString()
-                    });
-                }
-
-                _days.Add(day);
-            }
+            _days.AddRange(data.Days);
 
             lstDays.Items.Refresh();
             if (_days.Count > 0) lstDays.SelectedIndex = 0;

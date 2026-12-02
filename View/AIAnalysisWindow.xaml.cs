@@ -39,7 +39,7 @@ namespace View
             {
                 CoachTraineeItem traineeItem = CoachRepository.GetTraineeById(MainWindow.currentUserId);
 
-                DataInput.Text = AIAnalysisWindow.BuildEfficientAIPrompt(traineeItem.TraineeId, traineeItem.Name, traineeItem.Goal, traineeItem.Details);
+                DataInput.Text = BuildEfficientAIPrompt(traineeItem.TraineeId, traineeItem.Name, traineeItem.Goal, traineeItem.Details);
             }
         }
 
