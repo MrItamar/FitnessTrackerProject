@@ -36,6 +36,11 @@ namespace View
             if (coachFrame.Content != _trainees) coachFrame.Navigate(_trainees);
         }
 
+        public void OpenCreateTab()
+        {
+            tabCreate.IsChecked = true;
+            if (coachFrame.Content != _create) coachFrame.Navigate(_create);
+        }
         public void OpenEditTab(int programId)
         {
             tabCreate.IsChecked = true;
@@ -45,10 +50,7 @@ namespace View
 
         private void TabPrograms_Click(object sender, RoutedEventArgs e) { OpenProgramsTab(); }
         private void TabTrainees_Click(object sender, RoutedEventArgs e) { OpenTraineesTab(); }
-        private void TabCreate_Click(object sender, RoutedEventArgs e)
-        {
-            tabCreate.IsChecked = true;
-            if (coachFrame.Content != _create) coachFrame.Navigate(_create);
-        }
+        private void TabCreate_Click(object sender, RoutedEventArgs e) { OpenCreateTab(); }
+
     }
 }

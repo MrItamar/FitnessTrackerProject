@@ -151,22 +151,26 @@
                                 </StackPanel>
                             </Grid>
 
-                            <ScrollViewer MaxHeight="460" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer MaxHeight="460" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
                                 <ItemsControl x:Name="lstDays">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1"
-                                                    CornerRadius="10" Padding="14,10" Margin="0,0,0,8">
+                        CornerRadius="10" Padding="14,10" Margin="0,0,0,8">
                                                 <StackPanel>
-                                                    <TextBlock Text="{Binding Header}" FontSize="14" FontWeight="SemiBold"
-                                                               Foreground="#111827" Margin="0,0,0,6"/>
-                                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="#111827" Margin="0,0,0,6"/>
+                                                    <ItemsControl ItemsSource="{Binding Exercises}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Grid Margin="0,2">
-                                                                    <TextBlock Text="{Binding Name}" FontSize="13" Foreground="#374151"/>
-                                                                    <TextBlock Text="{Binding Detail}" FontSize="13" Foreground="#6B7280"
-                                                                               HorizontalAlignment="Right"/>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13" Foreground="#374151"/>
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Details}" FontSize="13" Foreground="#6B7280"
+                                                   Margin="12,0,0,0"/>
                                                                 </Grid>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>

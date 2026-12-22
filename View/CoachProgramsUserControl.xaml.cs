@@ -12,7 +12,6 @@ namespace View
     {
         private readonly int _coachId;
 
-        public event EventHandler CreateRequested;
         private CoachStudioUserControl _parentStudio;
 
         public CoachProgramsUserControl() { }
@@ -113,7 +112,7 @@ namespace View
 
         private void CreateButton_Click(object sender, RoutedEventArgs e)
         {
-            CreateRequested?.Invoke(this, EventArgs.Empty);
+            _parentStudio.OpenCreateTab();
         }
     }
 }

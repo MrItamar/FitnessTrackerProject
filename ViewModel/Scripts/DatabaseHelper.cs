@@ -68,13 +68,32 @@ namespace ViewModel.Scripts
             }
         }
         // Helper for commands that change data like INSERT, UPDATE, DELETE while using the current connection
-        public static int ExecuteNonQueryWithCurrentConnection(OleDbConnection connection, OleDbTransaction transaction, string query, params object[] values)
+        public static int ExecuteNonQueryWithCurrentConnection(
+            OleDbConnection connection,
+            OleDbTransaction transaction,
+            string query,
+            params object[] values)
         {
             using (OleDbCommand command = new OleDbCommand(query, connection, transaction))
             {
-                foreach (object value in values)
+                if (values != null)
                 {
-                    command.Parameters.AddWithValue("?", value);
+                    foreach (object value in values)
+                    {
+                        if (value is OleDbParameter oleParam)
+                        {
+                            command.Parameters.Add(oleParam);
+                        }
+                        else if (value is DateTime dt)
+                        {
+                            var p = command.Parameters.Add("?", OleDbType.Date);
+                            p.Value = dt;
+                        }
+                        else
+                        {
+                            command.Parameters.AddWithValue("?", value ?? DBNull.Value);
+                        }
+                    }
                 }
 
                 return command.ExecuteNonQuery();
