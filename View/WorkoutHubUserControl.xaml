@@ -349,7 +349,7 @@
                 <!-- Chat Button -->
                 <Button x:Name="InboxButton" Content="💬 Chat with Coach" 
             Background="White" Foreground="#3B82F6" BorderBrush="#E5E7EB" 
-            BorderThickness="1" Padding="12,6" Cursor="Hand" Click="OpenInbox_Click"/>
+            BorderThickness="1" Padding="12,6" Cursor="Hand" Click="OpenInbox_Click" Visibility="Hidden"/>
 
             </StackPanel>
         </Grid>

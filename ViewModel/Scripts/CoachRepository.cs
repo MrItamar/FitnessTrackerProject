@@ -15,12 +15,12 @@ namespace ViewModel.Scripts
             var list = new List<CoachTraineeItem>();
 
             string query = @"
-                SELECT u.ID, u.Username, u.Age, u.ProfilePicPath, 
-                       t.FitnessGoal, t.Height, t.Weight
-                FROM Users AS u
-                INNER JOIN Trainees AS t ON u.ID = t.UserID
-                WHERE t.TrainerID = ?
-                ORDER BY u.Username ASC";
+        SELECT u.ID, u.Username, u.Age, u.ProfilePicPath,
+               t.FitnessGoal, t.Height, t.Weight
+        FROM Users AS u
+        INNER JOIN Trainees AS t ON u.ID = t.TraineeID
+        WHERE t.TrainerID = ?
+        ORDER BY u.Username ASC";
 
             DataTable dt = DatabaseHelper.ExecuteQueryTable(query, p => p.AddWithValue("?", coachId));
 
@@ -95,7 +95,7 @@ namespace ViewModel.Scripts
                 SELECT Users.ID, Users.Username, Users.Age, 
                        Trainees.FitnessGoal, Trainees.Height, Trainees.Weight
                 FROM Users 
-                INNER JOIN Trainees ON Users.ID = Trainees.UserID
+                INNER JOIN Trainees ON Users.ID = Trainees.TraineeID
                 WHERE Users.ID = ?";
 
             var dt = DatabaseHelper.ExecuteQueryTable(sql, p => p.AddWithValue("?", traineeId));

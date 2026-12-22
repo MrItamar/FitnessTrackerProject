@@ -133,6 +133,7 @@ namespace View
                 if (!TraineeRepository.IsTrainee(currentUserId)) return;
 
                 cardPrograms.Visibility = Visibility.Visible;
+                InboxButton.Visibility = Visibility.Visible;
 
                 int? trainerId = TraineeRepository.GetTrainerId(currentUserId);
 

@@ -17,7 +17,7 @@ namespace ViewModel.Scripts
         public static bool IsTrainee(int userId)
         {
             int count = Convert.ToInt32(DatabaseHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM Trainees WHERE UserID = ?",
+                "SELECT COUNT(*) FROM Trainees WHERE TraineeID = ?",
                 p => p.AddWithValue("?", userId)));
             return count > 0;
         }
@@ -26,7 +26,7 @@ namespace ViewModel.Scripts
         public static int? GetTrainerId(int traineeId)
         {
             DataTable dt = DatabaseHelper.ExecuteQueryTable(
-                "SELECT TrainerID FROM Trainees WHERE UserID = ?",
+                "SELECT TrainerID FROM Trainees WHERE TraineeID = ?",
                 p => p.AddWithValue("?", traineeId));
 
             if (dt.Rows.Count == 0) return null;
@@ -60,7 +60,7 @@ namespace ViewModel.Scripts
 
             DataTable dt = DatabaseHelper.ExecuteQueryTable(
                 "SELECT Users.ID, Users.Username, Users.ProfilePicPath, Trainers.Specialty, Trainers.Bio " +
-                "FROM Users INNER JOIN Trainers ON Users.ID = Trainers.UserID " +
+                "FROM Users INNER JOIN Trainers ON Users.ID = Trainers.TrainerID " +
                 "ORDER BY Users.Username");
 
             foreach (DataRow row in dt.Rows)
@@ -240,7 +240,7 @@ namespace ViewModel.Scripts
         public static void SetTrainer(int traineeId, int? trainerId)
         {
             DatabaseHelper.ExecuteNonQuery(
-                "UPDATE Trainees SET TrainerID = ? WHERE UserID = ?",
+                "UPDATE Trainees SET TrainerID = ? WHERE TraineeID = ?",
                 p =>
                 {
                     p.AddWithValue("?", trainerId.HasValue ? (object)trainerId.Value : DBNull.Value);
@@ -270,7 +270,7 @@ namespace ViewModel.Scripts
         public static int GetTraineeIdByUserId(int userId)
         {
             object result = DatabaseHelper.ExecuteScalar(
-                "SELECT TraineeID FROM Trainees WHERE UserID = ?",
+                "SELECT TraineeID FROM Trainees WHERE TraineeID = ?",
                 p => p.AddWithValue("?", userId));
             if (result != null && result != DBNull.Value)
             {

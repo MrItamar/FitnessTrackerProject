@@ -165,7 +165,7 @@ namespace ViewModel.Scripts
 
                             DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                                 connection, transaction,
-                                "INSERT INTO Trainers (UserID, Specialty, Bio) VALUES (?, ?, ?)",
+                                "INSERT INTO Trainers (TrainerID, Specialty, Bio) VALUES (?, ?, ?)",
                                 coach.GetUserID(),
                                 coach.GetSpecialty(),
                                 coach.GetBio());
@@ -182,7 +182,7 @@ namespace ViewModel.Scripts
 
                             DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                                 connection, transaction,
-                                "INSERT INTO Trainees (UserID, Height, Weight, FitnessGoal) VALUES (?, ?, ?, ?)",
+                                "INSERT INTO Trainees (TraineeID, Height, Weight, FitnessGoal) VALUES (?, ?, ?, ?)",
                                 trainee.GetUserID(),
                                 trainee.GetHeight(),
                                 trainee.GetWeight(),
@@ -229,7 +229,7 @@ namespace ViewModel.Scripts
                 StringComparison.OrdinalIgnoreCase))
             {
                 DataTable coachTable = DatabaseHelper.ExecuteQueryTable(
-                    "SELECT Specialty, Bio FROM Trainers WHERE UserID = ?",
+                    "SELECT Specialty, Bio FROM Trainers WHERE TrainerID = ?",
                     p => p.AddWithValue("?", userId));
 
                 if (coachTable.Rows.Count > 0)
@@ -243,7 +243,7 @@ namespace ViewModel.Scripts
             else
             {
                 DataTable traineeTable = DatabaseHelper.ExecuteQueryTable(
-                    "SELECT Height, Weight, FitnessGoal FROM Trainees WHERE UserID = ?",
+                    "SELECT Height, Weight, FitnessGoal FROM Trainees WHERE TraineeID = ?",
                     p => p.AddWithValue("?", userId));
 
                 if (traineeTable.Rows.Count > 0)
@@ -296,14 +296,14 @@ namespace ViewModel.Scripts
                         {
                             DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                                 connection, transaction,
-                                "UPDATE Trainers SET Specialty = ?, Bio = ? WHERE UserID = ?",
+                                "UPDATE Trainers SET Specialty = ?, Bio = ? WHERE TrainerID = ?",
                                 specialty, bio, userId);
                         }
                         else
                         {
                             DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                                 connection, transaction,
-                                "UPDATE Trainees SET Height = ?, Weight = ?, FitnessGoal = ? WHERE UserID = ?",
+                                "UPDATE Trainees SET Height = ?, Weight = ?, FitnessGoal = ? WHERE TraineeID = ?",
                                 height, weight, fitnessGoal, userId);
                         }
 
@@ -332,12 +332,12 @@ namespace ViewModel.Scripts
                     {
                         DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                             connection, transaction,
-                            "DELETE FROM Trainees WHERE UserID = ?",
+                            "DELETE FROM Trainees WHERE TraineeID = ?",
                             userId);
 
                         DatabaseHelper.ExecuteNonQueryWithCurrentConnection(
                             connection, transaction,
-                            "DELETE FROM Trainers WHERE UserID = ?",
+                            "DELETE FROM Trainers WHERE TrainerID = ?",
                             userId);
 
                         int rowsAffected =

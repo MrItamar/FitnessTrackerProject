@@ -158,8 +158,8 @@ namespace ViewModel.Scripts
                             "SELECT ProgramName FROM ProgramsTable WHERE ProgramID = ? AND CoachID = ?",
                             connection, transaction))
                         {
-                            cmd.Parameters.AddWithValue("?", originalProgramId);
-                            cmd.Parameters.AddWithValue("?", coachId);
+                            cmd.Parameters.Add("?", OleDbType.Integer).Value = originalProgramId;
+                            cmd.Parameters.Add("?", OleDbType.Integer).Value = coachId;
 
                             object result = cmd.ExecuteScalar();
 
@@ -176,8 +176,8 @@ namespace ViewModel.Scripts
                             "SELECT ProgramID FROM ProgramsTable WHERE CoachID = ? AND ProgramName = ?",
                             connection, transaction))
                         {
-                            cmd.Parameters.AddWithValue("?", coachId);
-                            cmd.Parameters.AddWithValue("?", customName);
+                            cmd.Parameters.Add("?", OleDbType.Integer).Value = coachId;
+                            cmd.Parameters.Add("?", OleDbType.VarWChar).Value = customName;
 
                             object result = cmd.ExecuteScalar();
 
@@ -196,10 +196,10 @@ namespace ViewModel.Scripts
                           WHERE ProgramID = ? AND CoachID = ?",
                                 connection, transaction))
                             {
-                                cmd.Parameters.AddWithValue("?", customName);
-                                cmd.Parameters.AddWithValue("?", DateTime.Now);
-                                cmd.Parameters.AddWithValue("?", originalProgramId);
-                                cmd.Parameters.AddWithValue("?", coachId);
+                                cmd.Parameters.Add("?", OleDbType.VarWChar).Value = customName;
+                                cmd.Parameters.Add("?", OleDbType.Date).Value = DateTime.Now;
+                                cmd.Parameters.Add("?", OleDbType.Integer).Value = originalProgramId;
+                                cmd.Parameters.Add("?", OleDbType.Integer).Value = coachId;
 
                                 int inserted = cmd.ExecuteNonQuery();
 
@@ -210,7 +210,11 @@ namespace ViewModel.Scripts
                             using (var cmd = new OleDbCommand(
                                 "SELECT @@IDENTITY", connection, transaction))
                             {
-                                customProgramId = Convert.ToInt32(cmd.ExecuteScalar());
+                                object idResult = cmd.ExecuteScalar();
+                                if (idResult == null || idResult == DBNull.Value)
+                                    throw new Exception("Could not retrieve the new custom program ID.");
+
+                                customProgramId = Convert.ToInt32(idResult);
                             }
 
                             // 4. Copy the program days and exercises
@@ -220,7 +224,7 @@ namespace ViewModel.Scripts
                                 "SELECT DayID, DayNumber, DayFocus FROM ProgramDaysTable WHERE ProgramID = ?",
                                 connection, transaction))
                             {
-                                cmd.Parameters.AddWithValue("?", originalProgramId);
+                                cmd.Parameters.Add("?", OleDbType.Integer).Value = originalProgramId;
 
                                 using (var reader = cmd.ExecuteReader())
                                 {
@@ -238,9 +242,11 @@ namespace ViewModel.Scripts
                               VALUES (?, ?, ?)",
                                     connection, transaction))
                                 {
-                                    cmd.Parameters.AddWithValue("?", customProgramId);
-                                    cmd.Parameters.AddWithValue("?", dayRow["DayNumber"]);
-                                    cmd.Parameters.AddWithValue("?", dayRow["DayFocus"]);
+                                    cmd.Parameters.Add("?", OleDbType.Integer).Value = customProgramId;
+                                    cmd.Parameters.Add("?", OleDbType.Integer).Value =
+                                        dayRow["DayNumber"] ?? DBNull.Value;
+                                    cmd.Parameters.Add("?", OleDbType.VarWChar).Value =
+                                        dayRow["DayFocus"] ?? DBNull.Value;
 
                                     cmd.ExecuteNonQuery();
                                 }
@@ -250,7 +256,11 @@ namespace ViewModel.Scripts
                                 using (var cmd = new OleDbCommand(
                                     "SELECT @@IDENTITY", connection, transaction))
                                 {
-                                    newDayId = Convert.ToInt32(cmd.ExecuteScalar());
+                                    object dayIdResult = cmd.ExecuteScalar();
+                                    if (dayIdResult == null || dayIdResult == DBNull.Value)
+                                        throw new Exception("Could not retrieve the new day ID.");
+
+                                    newDayId = Convert.ToInt32(dayIdResult);
                                 }
 
                                 using (var cmd = new OleDbCommand(
@@ -261,8 +271,8 @@ namespace ViewModel.Scripts
                               WHERE DayID = ?",
                                     connection, transaction))
                                 {
-                                    cmd.Parameters.AddWithValue("?", newDayId);
-                                    cmd.Parameters.AddWithValue("?", oldDayId);
+                                    cmd.Parameters.Add("?", OleDbType.Integer).Value = newDayId;
+                                    cmd.Parameters.Add("?", OleDbType.Integer).Value = oldDayId;
 
                                     cmd.ExecuteNonQuery();
                                 }
@@ -276,13 +286,13 @@ namespace ViewModel.Scripts
                       WHERE TraineeID = ? AND ProgramID = ?",
                             connection, transaction))
                         {
-                            cmd.Parameters.AddWithValue("?", traineeId);
-                            cmd.Parameters.AddWithValue("?", customProgramId);
+                            cmd.Parameters.Add("?", OleDbType.Integer).Value = traineeId;
+                            cmd.Parameters.Add("?", OleDbType.Integer).Value = customProgramId;
 
                             int exists = Convert.ToInt32(cmd.ExecuteScalar());
 
                             if (exists > 0)
-                                throw new Exception("This trainee is already assigned to this program.");
+                                throw new Exception("This trainee is already assigned to this custom program.");
                         }
 
                         // 6. Connect the trainee to the custom program
@@ -292,8 +302,8 @@ namespace ViewModel.Scripts
                       VALUES (?, ?)",
                             connection, transaction))
                         {
-                            cmd.Parameters.AddWithValue("?", traineeId);
-                            cmd.Parameters.AddWithValue("?", customProgramId);
+                            cmd.Parameters.Add("?", OleDbType.Integer).Value = traineeId;
+                            cmd.Parameters.Add("?", OleDbType.Integer).Value = customProgramId;
 
                             cmd.ExecuteNonQuery();
                         }
