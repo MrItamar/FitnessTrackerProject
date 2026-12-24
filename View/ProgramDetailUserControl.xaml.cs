@@ -22,6 +22,7 @@ namespace View
         {
             try
             {
+                //Loading the chosen program
                 ProgramChoiceItem program = TraineeRepository.GetProgramById(programId);
 
                 if (program == null)
@@ -29,13 +30,14 @@ namespace View
                     txtName.Text = "This program no longer exists";
                     return;
                 }
-
+                //updating UI
                 txtName.Text = program.Name;
                 txtSubtitle.Text = program.Subtitle;
                 txtCoach.Text = "by " + program.CoachName;
                 txtInitial.Text = program.Initial;
                 picBrush.ImageSource = ImageHelper.LoadPicture(program.PicturePath);
 
+                //Getting days
                 List<ProgramDayItem> days = TraineeRepository.GetProgramDays(programId);
                 lstDays.ItemsSource = days;
 

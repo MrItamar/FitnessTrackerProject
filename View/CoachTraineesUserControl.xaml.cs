@@ -13,7 +13,6 @@ namespace View
         private readonly int _coachId;
         private int _activeTraineeId = 0;
 
-        // Fixed: Swapped to TraineeWorkoutActivity to match your CoachRepository
         private List<TraineeWorkoutActivity> _allTraineeWorkouts = new List<TraineeWorkoutActivity>();
         private int _loadedWorkoutsCount = 0;
         private const int WorkoutsPerPage = 10;
@@ -29,6 +28,7 @@ namespace View
 
         public void Reload()
         {
+            //Getting all the coach's trainees 
             List<CoachTraineeItem> trainees = CoachRepository.GetTraineesForCoach(_coachId);
             lstTrainees.ItemsSource = trainees;
 
@@ -48,6 +48,7 @@ namespace View
 
         private void LstTrainees_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            //Load details
             if (lstTrainees.SelectedItem is CoachTraineeItem trainee)
             {
                 txtPlaceholder.Visibility = Visibility.Collapsed;
@@ -56,7 +57,6 @@ namespace View
                 txtSelectedTraineeName.Text = trainee.Name;
                 txtSelectedTraineeMeta.Text = $"{trainee.Goal} · Total Workouts: {trainee.TotalWorkouts}";
 
-                // Trigger the pagination logic instead of loading everything at once
                 LoadTraineeWorkouts(trainee.TraineeId);
             }
             else
@@ -68,10 +68,9 @@ namespace View
 
         private void OpenChat_Click(object sender, RoutedEventArgs e)
         {
-            // Fixed: Cast to CoachTraineeItem, not TrainerItem
             if (lstTrainees.SelectedItem is CoachTraineeItem selectedTrainee)
             {
-                // Fixed: Passed _coachId instead of currentUserId
+                //opening chat window passing the coach,trainee,and trainees' name
                 ChatWindow chatWin = new ChatWindow(_coachId, selectedTrainee.TraineeId, selectedTrainee.Name);
                 chatWin.Show();
             }
@@ -79,7 +78,7 @@ namespace View
 
         private void LoadTraineeWorkouts(int traineeId)
         {
-            // Fixed: Uses your actual CoachRepository method
+            //Gettin0g workout histoty
             _allTraineeWorkouts = CoachRepository.GetTraineeWorkoutHistory(traineeId);
             _loadedWorkoutsCount = WorkoutsPerPage;
 
@@ -119,7 +118,7 @@ namespace View
                             "Already Assigned");
                         return;
                     }
-
+                    //assigning program
                     ProgramRepository.AssignCustomProgramToTrainee(
                         selectedProgram.Id,
                         _coachId,
@@ -180,7 +179,7 @@ namespace View
             RefreshWorkoutListDisplay();
         }
         private void OpenAIAnalysis_Click(object sender, RoutedEventArgs e)
-        {
+        { 
             if (lstTrainees.SelectedItem is CoachTraineeItem selectedTrainee)
             {
                 _activeTraineeId = selectedTrainee.TraineeId;
@@ -193,7 +192,7 @@ namespace View
 
             try
             {
-                // 1. Fetch the trainee's true Name and Goal from the database
+                // Fetch the trainee's data
                 CoachTraineeItem trainee = CoachRepository.GetTraineeById(_activeTraineeId);
 
                 if (trainee == null)
@@ -202,7 +201,7 @@ namespace View
                     return;
                 }
 
-                // 2. Build the highly efficient text summary of their last ~25 workouts
+                // Build efficient text summary of their last 25 workouts
                 string filledData = AIAnalysisWindow.BuildEfficientAIPrompt(
                     trainee.TraineeId,
                     trainee.Name,
@@ -215,10 +214,10 @@ namespace View
                     return;
                 }
 
-                // 3. Open the AI Window and inject the data
+                // opening the AI Window and inject the data
                 AIAnalysisWindow aiWindow = new AIAnalysisWindow(true,filledData);
-                aiWindow.Owner = Window.GetWindow(this); // Keeps the window floating above your main app
-                aiWindow.ShowDialog(); // Use ShowDialog() so they finish the analysis before clicking elsewhere
+                aiWindow.Owner = Window.GetWindow(this); // Keeps the window floating above the main app
+                aiWindow.ShowDialog(); // Must finish the analysis before clicking elsewhere
             }
             catch (Exception ex)
             {

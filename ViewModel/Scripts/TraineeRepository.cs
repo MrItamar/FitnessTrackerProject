@@ -54,7 +54,7 @@ namespace ViewModel.Scripts
 
         // Trainers
 
-        public static List<TrainerItem> GetTrainers(int? selectedTrainerId)
+        public static List<TrainerItem> GetTrainersAndSelectingIfChosen(int? selectedTrainerId)
         {
             List<TrainerItem> list = new List<TrainerItem>();
 

@@ -31,13 +31,13 @@ namespace View
         private List<ExerciseItem> LoadExercises()
         {
             var exercises = new List<ExerciseItem>();
-
+            
             try
             {
                 // Initialize and pull all exercises from the centralized pool cache
                 ExercisePool.Initialize();
                 var poolModels = ExercisePool.GetAll();
-
+               
                 foreach (var model in poolModels)
                 {
                     exercises.Add(new ExerciseItem

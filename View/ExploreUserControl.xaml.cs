@@ -25,12 +25,16 @@ namespace View
         {
             try
             {
+                //getting programs ids
                 int? trainerId = TraineeRepository.GetTrainerId(_traineeId);
                 HashSet<int> programIds = TraineeRepository.GetProgramIds(_traineeId);
 
-                List<TrainerItem> trainers = TraineeRepository.GetTrainers(trainerId);
+                //getting trainers while selecting selecting the one with the trainerId 
+                List<TrainerItem> trainers = TraineeRepository.GetTrainersAndSelectingIfChosen(trainerId);
+                //getting programs
                 List<ProgramChoiceItem> programs = TraineeRepository.GetPrograms(programIds);
-
+                
+                // updating
                 lstTrainers.ItemsSource = trainers;
                 lstPrograms.ItemsSource = programs;
 

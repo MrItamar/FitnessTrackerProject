@@ -29,6 +29,7 @@ namespace View
 
         private void LoadLibrary()
         {
+            //Getting all Exercises
             lstLibrary.ItemsSource = ExercisePool.GetAll()
                 .Select(m => new CoachExercise
                 {
@@ -43,9 +44,7 @@ namespace View
                 MessageBox.Show("Could not load exercises: " + ExercisePool.LastLoadError);
         }
 
-        // =====================================================================
         //  Days
-        // =====================================================================
 
         private void AddDay_Click(object sender, RoutedEventArgs e)
         {

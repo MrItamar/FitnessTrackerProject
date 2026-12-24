@@ -38,13 +38,14 @@ namespace View
 
             try
             {
+                //Getting all the coach's programs
                 items = ProgramRepository.GetProgramsForCoach(_coachId);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Could not load your programs: " + ex.Message, "Coach Studio");
             }
-
+            //updating UI
             lstPrograms.ItemsSource = items;
             panelEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -59,6 +60,7 @@ namespace View
 
         private void ShowDetails()
         {
+            //getting the current program chosen
             var program = lstPrograms.SelectedItem as ProgramChoiceItem;
 
             if (program == null)
@@ -72,7 +74,7 @@ namespace View
             txtProgramInfo.Text = program.Subtitle == "" ? program.Stats : program.Subtitle + " · " + program.Stats;
 
             var days = new List<ProgramDayItem>();
-
+            //updating UI to show days
             try
             {
                 days = TraineeRepository.GetProgramDays(program.Id);
@@ -89,6 +91,7 @@ namespace View
 
         private void DeleteProgram_Click(object sender, RoutedEventArgs e)
         {
+            //getting the current program chosen
             var program = lstPrograms.SelectedItem as ProgramChoiceItem;
             if (program == null) return;
 
@@ -99,6 +102,7 @@ namespace View
 
             try
             {
+                //Deleting the chosen program
                 ProgramRepository.DeleteProgram(program.Id, _coachId);
             }
             catch (Exception ex)
@@ -106,7 +110,7 @@ namespace View
                 MessageBox.Show("Could not delete the program: " + ex.Message, "Coach Studio");
                 return;
             }
-
+            //reloading UI
             Reload();
         }
 
